@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сравнение AI моделей генерации изображений</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --border: #333;
+    --text: #e0e0e0;
+    --text2: #999;
+    --accent: #7c5cfc;
+    --accent2: #5a3fd9;
+    --green: #4ade80;
+    --yellow: #facc15;
+    --red: #f87171;
+    --orange: #fb923c;
+    --gold: #fbbf24;
+    --silver: #9ca3af;
+    --bronze: #b45309;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+  header {
+    background: linear-gradient(135deg, var(--accent), #1a1a2e);
+    padding: 60px 0 50px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 10px; }
+  header p { color: var(--text2); font-size: 1.1rem; }
+  header .date { margin-top: 8px; font-size: 0.9rem; color: var(--text2); }
+
+  section { padding: 50px 0; border-bottom: 1px solid var(--border); }
+  h2 { font-size: 1.5rem; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+  h2::before { content: ''; display: inline-block; width: 4px; height: 24px; background: var(--accent); border-radius: 2px; }
+
+  .prompt-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    font-style: italic;
+    color: var(--accent);
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+  .prompt-box strong { color: var(--text); font-style: normal; }
+
+  .quick-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+  }
+  .quick-table th, .quick-table td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .quick-table th {
+    background: var(--surface);
+    color: var(--text2);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .quick-table td { font-size: 0.95rem; }
+  .quick-table tr:hover td { background: var(--surface2); }
+  .rank-1 { border-left: 3px solid var(--gold); }
+  .rank-2 { border-left: 3px solid var(--silver); }
+  .rank-3 { border-left: 3px solid var(--bronze); }
+
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+  .badge-free { background: #1a3a2a; color: var(--green); }
+  .badge-paid { background: #3a1a2a; color: var(--red); }
+  .badge-credit { background: #2a2a1a; color: var(--yellow); }
+
+  .cards { display: grid; gap: 30px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card-img {
+    width: 100%;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+    display: block;
+    background: var(--surface2);
+    cursor: pointer;
+    transition: transform 0.3s;
+  }
+  .card-img:hover { transform: scale(1.01); }
+  .card-body { padding: 20px 24px 24px; }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .card-header h3 { font-size: 1.15rem; font-weight: 600; }
+  .card-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+  .card-rating {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+  }
+  .card-rating span { display: flex; align-items: center; gap: 6px; }
+  .card-rating .score { font-weight: 700; font-size: 1.1rem; }
+  .card-desc { color: var(--text2); font-size: 0.92rem; line-height: 1.65; }
+  .card-pros { margin-top: 12px; padding-left: 18px; color: var(--green); font-size: 0.88rem; }
+  .card-cons { margin-top: 4px; padding-left: 18px; color: var(--red); font-size: 0.88rem; }
+  .card-pros li, .card-cons li { margin-bottom: 2px; }
+
+  .gallery { display: grid; gap: 30px; }
+
+  .pricing-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+  .pricing-table th, .pricing-table td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+  .pricing-table th { background: var(--surface); color: var(--text2); font-weight: 600; }
+
+  .footer { text-align: center; padding: 30px 0; color: var(--text2); font-size: 0.85rem; }
+
+  .na { color: var(--text2); font-style: italic; }
+
+  @media (min-width: 768px) {
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .cards { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 1024px) {
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .cards { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>Сравнение AI моделей генерации изображений</h1>
+    <p>Исследование 8 моделей с одинаковым промптом: японский сад, сакура, лодка, закат</p>
+    <div class="date">3 июля 2026</div>
+  </div>
+</header>
+
+<div class="container">
+
+<!-- Prompt -->
+<section>
+  <h2>Промпт</h2>
+  <div class="prompt-box">
+    <strong>RU:</strong> «в японском саду цветет сакура вокруг пруда по глади которого скользит узкая лодочка на корме стоит рулевой а на носу стоит прекрасная молодая девушка в традиционном праздничном кимано атмосфера заката и легкая тонкая дымка над водой»<br><br>
+    <strong>EN:</strong> «Japanese garden with sakura blooming around a pond, a narrow boat glides on the water, helmsman at stern, beautiful young woman in traditional festive kimono standing at bow, sunset atmosphere, thin mist over water»
+  </div>
+  <p style="color:var(--text2); font-size:0.9rem;">Размер: 16:9 · Разрешение: максимальное для модели · Все изображения сгенерированы 03.07.2026</p>
+</section>
+
+<!-- Таблица лидеров -->
+<section>
+  <h2>Рейтинг</h2>
+  <table class="quick-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Модель</th>
+        <th>Провайдер</th>
+        <th>Промпт</th>
+        <th>Качество</th>
+        <th>Цена</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="rank-1">
+        <td>🥇</td>
+        <td><strong>Nano Banana 2</strong><br><span style="font-size:0.8rem;color:var(--text2)">Google Gemini 3.1 Flash</span></td>
+        <td>Replicate</td>
+        <td>9/10</td>
+        <td>9/10</td>
+        <td><span class="badge badge-credit">~$0.067</span></td>
+      </tr>
+      <tr class="rank-2">
+        <td>🥈</td>
+        <td><strong>Flux 2 Pro</strong><br><span style="font-size:0.8rem;color:var(--text2)">Black Forest Labs</span></td>
+        <td>Replicate</td>
+        <td>8.5/10</td>
+        <td>9/10</td>
+        <td><span class="badge badge-credit">~$0.055</span></td>
+      </tr>
+      <tr class="rank-3">
+        <td>🥉</td>
+        <td><strong>Flux Dev</strong><br><span style="font-size:0.8rem;color:var(--text2)">Black Forest Labs</span></td>
+        <td>Replicate</td>
+        <td>8/10</td>
+        <td>8.5/10</td>
+        <td><span class="badge badge-credit">~$0.03</span></td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td><strong>GPT Image 2</strong><br><span style="font-size:0.8rem;color:var(--text2)">OpenAI</span></td>
+        <td>Replicate</td>
+        <td>8/10</td>
+        <td>8/10</td>
+        <td><span class="badge badge-credit">$0.01–0.41</span></td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td><strong>Flux Schnell</strong><br><span style="font-size:0.8rem;color:var(--text2)">BFL (Replicate)</span></td>
+        <td>Replicate</td>
+        <td>7/10</td>
+        <td>7/10</td>
+        <td><span class="badge badge-credit">~$0.003</span></td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td><strong>HF FLUX.1-schnell</strong><br><span style="font-size:0.8rem;color:var(--text2)">Hugging Face</span></td>
+        <td>HuggingFace</td>
+        <td>6/10</td>
+        <td>6/10</td>
+        <td><span class="badge badge-credit">~$0.003</span></td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td><strong>Pollinations.ai</strong><br><span style="font-size:0.8rem;color:var(--text2)">—</span></td>
+        <td>Pollinations</td>
+        <td>5/10</td>
+        <td>4/10</td>
+        <td><span class="badge badge-free">Бесплатно</span></td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td><strong>Ideogram v3</strong><br><span style="font-size:0.8rem;color:var(--text2)">—</span></td>
+        <td>Replicate</td>
+        <td>5/10</td>
+        <td>7/10</td>
+        <td><span class="badge badge-credit">~$0.03</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Все изображения -->
+<section>
+  <h2>Галерея</h2>
+  <div class="gallery">
+
+    <div class="card">
+      <img class="card-img" src="img/nano-banana-2_japanese-garden-sakura-boat-kimono-sunset-mist.png" alt="Nano Banana 2" loading="lazy">
+      <div class="card-body">
+        <div class="card-header">
+          <h3>🥇 Nano Banana 2</h3>
+          <div class="card-meta"><span class="badge badge-credit">~$0.067</span></div>
+        </div>
+        <div class="card-rating">
+          <span>Промпт <span class="score" style="color:var(--green)">9/10</span></span>
+          <span>Качество <span class="score" style="color:var(--green)">9/10</span></span>
+        </div>
+        <div class="card-desc">
+          Google Gemini 3.1 Flash Image. Единственная модель, где девушка стоит на носу лодки, а рулевой с веслом на корме — полностью соответствует промпту. Сакура, закат, мостик, дымка — все элементы на месте. Отличная детализация.
+        </div>
+        <ul class="card-pros">
+          <li>Точное соответствие промпту (девушка на носу, рулевой на корме)</li>
+          <li>Высокая детализация кимано, лица, окружения</li>
+          <li>Красивая закатная атмосфера</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <img class="card-img" src="img/flux-2-pro_japanese-garden-sakura-boat-kimono-sunset-mist.png" alt="Flux 2 Pro" loading="lazy">
+      <div class="card-body">
+        <div class="card-header">
+          <h3>🥈 Flux 2 Pro</h3>
+          <div class="card-meta"><span class="badge badge-credit">~$0.055</span></div>
+        </div>
+        <div class="card-rating">
+          <span>Промпт <span class="score" style="color:var(--yellow)">8.5/10</span></span>
+          <span>Качество <span class="score" style="color:var(--green)">9/10</span></span>
+        </div>
+        <div class="card-desc">
+          Black Forest Labs. Отличная композиция: лодка, рулевой, девушка в кимано на носу, сакура вокруг, горы и закат на фоне. Насыщенные цвета, кинематографичное освещение.
+        </div>
+        <ul class="card-pros">
+          <li>Кинематографичное качество изображения</li>
+          <li>Хорошая цветопередача заката</li>
+          <li>Детализированный фон (горы, мостик)</li>
+        </ul>
+        <ul class="card-cons">
+          <li>Лица чуть менее чёткие</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <img class="card-img" src="img/flux-dev_japanese-garden-sakura-boat-kimono-sunset-mist.png" alt="Flux Dev" loading="lazy">
+      <div class="card-body">
+        <div class="card-header">
+          <h3>🥉 Flux Dev</h3>
+          <div class="card-meta"><span class="badge badge-credit">~$0.03</span></div>
+        </div>
+        <div class="card-rating">
+          <span>Промпт <span class="score" style="color:var(--yellow)">8/10</span></span>
+          <span>Качество <span class="score" style="color:var(--yellow)">8.5/10</span></span>
+        </div>
+        <div class="card-desc">
+          Black Forest Labs. Сакура, закат, лодка, кимано — всё присутствует. Очень красивая атмосферная картинка с тёплым освещением. Отличный баланс цены и качества.
+        </div>
+        <ul class="card-pros">
+          <li>Хорошая композиция и атмосфера</li>
+          <li>Низкая цена для такого качества</li>
+        </ul>
+        <ul class="card-cons">
+          <li>Лицо девушки размыто</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <img class="card-img" src="img/gpt-image-2_japanese-garden-sakura-boat-kimono-sunset-mist.png" alt="GPT Image 2" loading="lazy">
+      <div class="card-body">
+        <div class="card-header">
+          <h3>GPT Image 2</h3>
+          <div class="card-meta"><span class="badge badge-credit">$0.01–0.41</span></div>
+        </div>
+        <div class="card-rating">
+          <span>Промпт <span class="score" style="color:var(--yellow)">8/10</span></span>
+          <span>Качество <span class="score" style="color:var(--yellow)">8/10</span></span>
+        </div>
+        <div class="card-desc">
+          OpenAI. Хороший японский сад, сакура, закат. Лодка и рулевой на корме есть. Девушка в кимано на носу — но сидит, а не стоит. Очень фотореалистично.
+        </div>
+        <ul class="card-pros">
+          <li>Высокий фотореализм</li>
+          <li>Хорошая детализация сада и сакуры</li>
+        </ul>
+        <ul class="card-cons">
+          <li>Девушка сидит, а не стоит на носу</li>
+          <li>Самая высокая цена за high quality</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <img class="card-img" src="img/flux-schnell_japanese-garden-sakura-boat-kimono-sunset-mist.png" alt="Flux Schnell" loading="lazy">
+      <div class="card-body">
+        <div class="card-header">
+          <h3>Flux Schnell</h3>
+          <div class="card-meta"><span class="badge badge-credit">~$0.003</span></div>
+        </div>
+        <div class="card-rating">
+          <span>Промпт <span class="score" style="color:var(--orange)">7/10</span></span>
+          <span>Качество <span class="score" style="color:var(--orange)">7/10</span></span>
+        </div>
+        <div class="card-desc">
+          BFL. Японский сад, сакура, закат, лодка — есть. Рулевой на корме есть, но девушка в кимано стоит на берегу, а не на носу лодки. Самая быстрая и дешёвая модель.
+        </div>
+        <ul class="card-pros">
+          <li>Самая низкая цена ($0.003)</li>
+          <li>Быстрая генерация (доли секунды на fal)</li>
+        </ul>
+        <ul class="card-cons">
+          <li>Девушка на берегу, а не на носу</li>
+          <li>Меньше деталей чем у старших моделей</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <img class="card-img" src="img/hf-flux-schnell_japanese-garden-sakura-boat-kimono-sunset-mist.png" alt="HF FLUX.1-schnell" loading="lazy">
+      <div class="card-body">
+        <div class="card-header">
+          <h3>HF FLUX.1-schnell</h3>
+          <div class="card-meta"><span class="badge badge-credit">~$0.003</span></div>
+        </div>
+        <div class="card-rating">
+          <span>Промпт <span class="score" style="color:var(--orange)">6/10</span></span>
+          <span>Качество <span class="score" style="color:var(--orange)">6/10</span></span>
+        </div>
+        <div class="card-desc">
+          Hugging Face Inference API. Японский сад, сакура, закат, лодка — присутствуют. Но девушка и рулевой стоят на берегу рядом с лодкой, а не на ней. Наименьшее разрешение среди всех тестов.
+        </div>
+        <ul class="card-pros">
+          <li>Доступно через HF Inference API</li>
+        </ul>
+        <ul class="card-cons">
+          <li>Персонажи на берегу, а не в лодке</li>
+          <li>Низкое разрешение</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <img class="card-img" src="img/pollinations_japanese-garden-sakura-boat-kimono-sunset-mist.jpg" alt="Pollinations.ai" loading="lazy">
+      <div class="card-body">
+        <div class="card-header">
+          <h3>Pollinations.ai</h3>
+          <div class="card-meta"><span class="badge badge-free">Бесплатно</span></div>
+        </div>
+        <div class="card-rating">
+          <span>Промпт <span class="score" style="color:var(--red)">5/10</span></span>
+          <span>Качество <span class="score" style="color:var(--red)">4/10</span></span>
+        </div>
+        <div class="card-desc">
+          Бесплатный сервис. Две лодки вместо одной, два силуэта — неясно кто из них рулевой. Дымка над водой есть. Самое низкое качество среди всех, но и цена — ноль.
+        </div>
+        <ul class="card-pros">
+          <li>Бесплатно, не требует ключа</li>
+          <li>Быстрая генерация</li>
+        </ul>
+        <ul class="card-cons">
+          <li>Две лодки вместо одной</li>
+          <li>Низкая детализация</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <img class="card-img" src="img/ideogram-v3_japanese-garden-sakura-boat-kimono-sunset-mist.png" alt="Ideogram v3" loading="lazy">
+      <div class="card-body">
+        <div class="card-header">
+          <h3>Ideogram v3</h3>
+          <div class="card-meta"><span class="badge badge-credit">~$0.03</span></div>
+        </div>
+        <div class="card-rating">
+          <span>Промпт <span class="score" style="color:var(--red)">5/10</span></span>
+          <span>Качество <span class="score" style="color:var(--orange)">7/10</span></span>
+        </div>
+        <div class="card-desc">
+          Хорошее качество изображения, сакура и пруд есть. Однако девушка в кимано стоит на берегу, а не на носу лодки. Рулевой сидит в лодке. Несмотря на хорошее качество, несоответствие промпту значительное.
+        </div>
+        <ul class="card-pros">
+          <li>Неплохое качество изображения</li>
+          <li>Приятные цвета, закат</li>
+        </ul>
+        <ul class="card-cons">
+          <li>Девушка на берегу, а не на носу</li>
+          <li>Рулевой сидит, а не стоит</li>
+          <li>Значительное расхождение с промптом</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Сравнение цен -->
+<section>
+  <h2>Сравнение цен и провайдеров</h2>
+  <table class="pricing-table">
+    <thead>
+      <tr>
+        <th>Модель</th>
+        <th>Провайдер</th>
+        <th>Цена</th>
+        <th>Лучше всего для</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Nano Banana 2</strong></td>
+        <td>Replicate / fal.ai</td>
+        <td>$0.04–0.12</td>
+        <td>Точное следование инструкциям, 4K</td>
+      </tr>
+      <tr>
+        <td><strong>GPT Image 2</strong></td>
+        <td>Replicate / fal.ai / OpenAI</td>
+        <td>$0.01–0.41</td>
+        <td>Фотореализм + текст в изображении</td>
+      </tr>
+      <tr>
+        <td><strong>Flux 2 Pro</strong></td>
+        <td>Replicate / fal.ai</td>
+        <td>$0.05–0.055</td>
+        <td>Максимальное качество FLUX</td>
+      </tr>
+      <tr>
+        <td><strong>Ideogram v3</strong></td>
+        <td>Replicate / fal.ai</td>
+        <td>~$0.03</td>
+        <td>Рендеринг текста</td>
+      </tr>
+      <tr>
+        <td><strong>Flux Dev</strong></td>
+        <td>Replicate / fal.ai</td>
+        <td>~$0.025–0.03</td>
+        <td>Баланс цена/качество</td>
+      </tr>
+      <tr>
+        <td><strong>Seedream V4</strong></td>
+        <td>fal.ai</td>
+        <td>$0.03</td>
+        <td>ByteDance, универсал</td>
+      </tr>
+      <tr>
+        <td><strong>Grok Imagine</strong></td>
+        <td>fal.ai / xAI</td>
+        <td>~$0.02</td>
+        <td>Эстетичные изображения</td>
+      </tr>
+      <tr>
+        <td><strong>Recraft V3</strong></td>
+        <td>fal.ai</td>
+        <td>$0.04</td>
+        <td>Логотипы</td>
+      </tr>
+      <tr>
+        <td><strong>Flux Schnell</strong></td>
+        <td>Replicate / fal.ai / HF</td>
+        <td>~$0.003</td>
+        <td>Быстрые черновики, high volume</td>
+      </tr>
+      <tr>
+        <td style="border-bottom: none"><strong>Pollinations.ai</strong></td>
+        <td style="border-bottom: none">—</td>
+        <td style="border-bottom: none">Бесплатно</td>
+        <td style="border-bottom: none">Тесты без бюджета</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Выводы -->
+<section style="border-bottom: none;">
+  <h2>Выводы</h2>
+  <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px;">
+    <h3 style="margin-bottom: 12px; color: var(--green);">🥇 Nano Banana 2 — лучший по промпту</h3>
+    <p style="color: var(--text2); line-height: 1.7;">
+      Единственная модель, которая точно выполнила все пункты промпта: девушка стоит на носу лодки, рулевой на корме,
+      есть сакура, закат, дымка над водой. Качество изображения отличное. Google Nano Banana 2 (Gemini 3.1 Flash Image)
+      доступен через Replicate (~$0.067) или fal.ai ($0.04–0.12 в зависимости от разрешения).
+    </p>
+  </div>
+  <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px;">
+    <h3 style="margin-bottom: 12px; color: var(--gold);">🥈 Flux 2 Pro — лучшее качество</h3>
+    <p style="color: var(--text2); line-height: 1.7;">
+      Кинематографичное качество с лучшей цветопередачей. Чуть уступает Banana по точности промпта,
+      но визуально выглядит впечатляюще. $0.055 на Replicate или $0.05 на fal.ai.
+    </p>
+  </div>
+  <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px;">
+    <h3 style="margin-bottom: 12px; color: var(--silver);">🥉 Flux Dev — лучший бюджетный вариант</h3>
+    <p style="color: var(--text2); line-height: 1.7;">
+      Почти флагманское качество за ~$0.025–0.03. Отличный выбор для ежедневных задач, где не нужна
+      максимальная точность промпта. Лучший баланс цена/качество.
+    </p>
+  </div>
+  <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px;">
+    <h3 style="margin-bottom: 12px; color: var(--accent);">Общий итог</h3>
+    <ul style="color: var(--text2); line-height: 1.7; padding-left: 18px;">
+      <li><strong>Для точного выполнения сложного промпта</strong> — Nano Banana 2</li>
+      <li><strong>Для максимального качества</strong> — GPT Image 2 (high quality) или Flux 2 Pro</li>
+      <li><strong>Для ежедневной работы (цена/качество)</strong> — Flux Dev ($0.025)</li>
+      <li><strong>Для прототипов и черновиков</strong> — Flux Schnell ($0.003) или Pollinations.ai (бесплатно)</li>
+      <li><strong>Для текста в изображениях</strong> — Ideogram v3</li>
+      <li><strong>Лучший провайдер для продакшна</strong> — fal.ai (дешевле Replicate на 9–40%)</li>
+      <li><strong>Для бесплатного старта</strong> — Replicate Try for Free (~50 запусков)</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>Сгенерировано 3 июля 2026 · Исследование проведено с использованием Replicate, fal.ai, Hugging Face и Pollinations.ai</p>
+</footer>
+
+</div>
+</body>
+</html>
