@@ -32,27 +32,37 @@
   .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
 
   header {
-    background: linear-gradient(135deg, var(--accent), #1a1a2e);
+    position: relative;
+    overflow: hidden;
     padding: 60px 0 50px;
     text-align: center;
     border-bottom: 1px solid var(--border);
   }
-  header h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 10px; }
-  header p { color: var(--text2); font-size: 1.1rem; }
-  header .date { margin-top: 8px; font-size: 0.9rem; color: var(--text2); }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.8) 100%), url('img/nano-banana-2_japanese-garden-sakura-boat-kimono-sunset-mist.png');
+    background-size: cover;
+    background-position: center 30%;
+    z-index: -1;
+  }
+  header h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 10px; text-shadow: 0 2px 12px rgba(0,0,0,0.55); color: var(--text); }
+  header p { color: var(--text); font-size: 1.1rem; text-shadow: 0 1px 6px rgba(0,0,0,0.45); }
+  header .date { margin-top: 8px; font-size: 0.9rem; color: var(--text); text-shadow: 0 1px 6px rgba(0,0,0,0.45); }
 
   section { padding: 50px 0; border-bottom: 1px solid var(--border); }
   h2 { font-size: 1.5rem; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
   h2::before { content: ''; display: inline-block; width: 4px; height: 24px; background: var(--accent); border-radius: 2px; }
 
   .prompt-box {
-    background: var(--surface);
-    border: 1px solid var(--border);
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-left: 4px solid var(--accent);
     border-radius: 12px;
     padding: 24px;
-    margin-bottom: 20px;
     font-style: italic;
-    color: var(--accent);
+    color: #c4b0ff;
     font-size: 1.05rem;
     line-height: 1.7;
   }
@@ -164,12 +174,15 @@
 
 <!-- Prompt -->
 <section>
-  <h2>Промпт</h2>
+  <h2 style="font-size:1.5rem; font-weight:700; margin-bottom:20px;">Промпт</h2>
   <div class="prompt-box">
     <strong>RU:</strong> «в японском саду цветет сакура вокруг пруда по глади которого скользит узкая лодочка на корме стоит рулевой а на носу стоит прекрасная молодая девушка в традиционном праздничном кимано атмосфера заката и легкая тонкая дымка над водой»<br><br>
     <strong>EN:</strong> «Japanese garden with sakura blooming around a pond, a narrow boat glides on the water, helmsman at stern, beautiful young woman in traditional festive kimono standing at bow, sunset atmosphere, thin mist over water»
   </div>
-  <p style="color:var(--text2); font-size:0.9rem;">Размер: 16:9 · Разрешение: максимальное для модели · Все изображения сгенерированы 03.07.2026</p>
+  <ul style="list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-direction: column; gap: 8px;">
+    <li style="color: var(--text2); font-size: 0.92rem; font-style: italic; padding: 6px 0 6px 16px; border-left: 2px solid var(--accent);">Тексты анализа и описания результатов сгенерированы моделью MiMo V2.5 за один проход, без доработок — для демонстрации возможностей модели.</li>
+    <li style="color: var(--text2); font-size: 0.92rem; font-style: italic; padding: 6px 0 6px 16px; border-left: 2px solid var(--accent);">Размер: 16:9 · Разрешение: максимальное для модели · Все изображения сгенерированы 03.07.2026</li>
+  </ul>
 </section>
 
 <!-- Таблица лидеров -->
@@ -576,7 +589,7 @@
 </section>
 
 <footer class="footer">
-  <p>Сгенерировано 3 июля 2026 · Исследование проведено с использованием Replicate, fal.ai, Hugging Face и Pollinations.ai</p>
+  <p>Сгенерировано 3 июля 2026 · Исследование проведено с использованием Replicate, fal.ai, Hugging Face и Pollinations.ai<br><span style="font-style: italic; opacity: 0.6;">Тексты анализа и описания сгенерированы MiMo V2.5 без правок</span></p>
 </footer>
 
 </div>
